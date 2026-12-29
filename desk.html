@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Take the night shift at Deckwave FM with a fictional radio host, a rule-based ELIZA engine and a duck with a desk.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>Access Bell 0.1 · Astra Bell at the Night Desk</title>
+<style>
+*{box-sizing:border-box}
+:root{--amber:#ffbb78;--mint:#9ee4ce;--edge:#36565b;--dim:#97b4b7;--night:#08181f;--bright:#fff1d8;color-scheme:dark}
+body{margin:0;background:radial-gradient(ellipse at 30% 12%,#19313a,transparent 55%),#061218;color:var(--bright);font:16px/1.5 Consolas,'Courier New',monospace}
+body,button,input{font-family:Consolas,'Courier New',monospace}
+button,input{color:inherit;font-size:inherit}
+button{background:transparent;cursor:pointer;border:1px solid var(--edge);padding:8px 12px;border-radius:3px}
+button:hover,button:focus-visible{background:#1d3941;color:#fff;border-color:var(--mint)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+::selection{color:var(--night);background:var(--mint)}
+main{width:min(1070px,96%);margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:22px 0}
+.brand,.right,.signal,header,footer,nav,.bar,.ask,.top,.controls,.caption{display:flex;align-items:center}
+header,footer,.top,.bar,.caption{justify-content:space-between}
+header{margin-bottom:16px}
+.brand{font:900 21px Arial,sans-serif;letter-spacing:-.9px;gap:11px}.brand b{color:var(--amber)}
+.brand svg{width:40px;height:28px}
+.right{color:var(--dim);font-size:12px;gap:18px;letter-spacing:1.7px}
+.signal{color:var(--mint);gap:8px}
+.signal:before{content:'';width:7px;height:7px;background:var(--mint);box-shadow:0 0 12px #75eab1;border-radius:50%}
+.frame{border:1px solid #59737a;border-radius:8px;background:#0e222a;box-shadow:0 24px 65px #020a0e88,inset 0 1px 0 #84a7aa33;padding:14px;position:relative}
+.grid{display:grid;grid-template-columns:26% 1fr;gap:14px}
+aside{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.portrait{background:#11262e;border:1px solid var(--edge);position:relative;isolation:isolate;overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
+.portrait:after,.screen:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent 0px,transparent 2px,#00111b24 2px,#00111b24 3px);pointer-events:none}
+.badge{position:absolute;bottom:9px;left:10px;color:#fff6dd;font:700 12px monospace;letter-spacing:1px;background:#0c1c24;padding:2px 6px}
+.id{padding:4px 6px 8px}
+h1{margin:0;font:800 clamp(30px,3.5vw,45px)/1.03 Arial,sans-serif;letter-spacing:-1.9px}
+.caption{color:var(--amber);text-transform:uppercase;font-size:13px;letter-spacing:1.5px;margin:7px 0 0}
+.lights{height:9px;background:repeating-linear-gradient(90deg,#9ee4ce 0 5px,#172c34 5px 8px);width:62px}
+nav{flex-direction:column;align-items:stretch;gap:6px}
+nav button{display:flex;align-items:center;font-size:14px;gap:11px;text-align:left;padding:7px 10px;background:#122c34}
+kbd{font:inherit;font-weight:bold;color:var(--mint)}
+.screen{display:flex;flex-direction:column;border:1px solid var(--edge);background:#07171c;box-shadow:inset 0 0 26px #02070caa;position:relative;min-width:0;padding:0 22px}
+.top{padding:15px 0 12px;border-bottom:1px dashed var(--edge);color:var(--mint);font-size:13px;text-transform:uppercase;letter-spacing:1.5px;gap:8px}
+.top small{color:var(--dim);letter-spacing:.5px;font-size:12px}
+#log{flex:1 1 0;height:0;overflow:auto;padding:14px 6px 10px 0;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;min-height:clamp(230px,38vh,460px)}
+.entry{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 0 10px;font-size:clamp(16px,1.46vw,19px);line-height:1.5}
+.entry span{white-space:pre-wrap;overflow-wrap:anywhere}
+.entry b{font:700 13px/1.7 Consolas,monospace;letter-spacing:1px;color:var(--amber);padding-top:3px}
+.entry.you,.entry.you b{color:var(--mint)}
+.entry.you span{opacity:.92}
+#status{font-size:13px;color:var(--dim);min-height:26px;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+#status.busy{color:var(--amber)}
+.controls{flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.controls button{color:#bfdbd8;font-size:13px;padding:7px 10px;border-radius:18px}
+.ask{border:1px solid #57887f;background:#112f32;gap:9px;padding:6px 6px 6px 12px;margin:0 0 18px;color:var(--mint)}
+.ask:focus-within{border-color:var(--mint);box-shadow:0 0 0 2px #94e3cc18}
+.ask label{font-weight:bold;font-size:20px}
+input{width:40px;flex:1 1 auto;background:transparent;border:none;color:var(--bright);padding:7px 0;outline:none!important}
+input::placeholder{color:#9eb9b8}
+.ask button,.hot{background:var(--amber);border:1px solid var(--amber);color:#221e1b;font-weight:bold}
+.ask button:hover,.hot:hover{color:#111;background:#ffddab}
+footer{padding:14px 2px 0;font-size:12px;color:var(--dim);gap:8px;flex-wrap:wrap}
+footer button{border:none;padding:4px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
+dialog{background:#102933;color:var(--bright);border:1px solid var(--mint);max-width:min(510px,94vw);width:100%;padding:6px;box-shadow:7px 7px #050d13;overflow-wrap:anywhere}
+dialog::backdrop{background:#020d14ba}
+.bar{background:var(--mint);padding:3px 5px 3px 12px;color:#10242c;font-weight:bold}
+.bar button{color:#14242e;padding:0 9px;font:bold 23px Arial}
+.bar button:hover{color:var(--bright)}
+#detail{padding:15px 18px 20px;white-space:pre-wrap;line-height:1.56;max-height:56dvh;overflow:auto}
+#actions{display:flex;gap:10px;justify-content:flex-end;padding:0 15px 14px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+main{width:min(560px,100%);padding:10px;justify-content:flex-start;height:100dvh;min-height:510px}
+header{margin:1px 3px 10px}.brand{font-size:16px;gap:6px}.brand svg{width:27px;height:22px}
+.right,.caption{font-size:11px}.right>span:first-child,.lights,.badge,.hide,.top small{display:none}
+.frame{flex:1;min-height:0;padding:8px;display:flex}.grid{display:flex;flex-direction:column;flex:1;min-width:0;gap:8px}
+aside{display:grid;grid-template-columns:74px 1fr;grid-template-rows:auto 34px;gap:4px 10px;justify-content:initial}
+.portrait{grid-row:span 2;align-self:center}.id{padding:0;display:flex;align-items:center;gap:12px}
+h1{font-size:24px;letter-spacing:-1px}.caption{margin:4px 0 0;letter-spacing:.7px}
+nav{flex-direction:row;gap:4px}nav button{flex:1;justify-content:center;font-size:12px;padding:4px;gap:4px}
+.screen{flex:1;min-height:0;padding:0 10px}
+.top{font-size:11px;padding:8px 0;letter-spacing:1px}
+#log{min-height:0;padding:6px 0}
+.entry{display:block;font-size:16px;line-height:1.38;padding:8px 0}.entry b{display:inline-block;font-size:11px;padding:0 10px 0 0}
+#status{font-size:11px;min-height:20px}
+.ask{margin-bottom:10px;padding:4px 4px 4px 8px;gap:6px}.ask button{padding:8px 10px}
+.controls{gap:5px;margin:2px 0 9px}.controls button{font-size:12px;padding:6px 8px}
+footer{padding:4px 0 0;font-size:11px}}
+@media(max-height:540px){main{min-height:355px;padding:4px 8px}header,.controls{display:none}#log{min-height:68px}footer{display:flex;padding-top:2px}}
+#ticket{color:var(--amber);font:inherit;font-size:12px;padding:5px 9px;letter-spacing:1px}
+#ticket.on{background:var(--amber);color:#0d1b21;font-weight:bold}
+dialog.paper #detail{margin:10px 5px 13px;padding:20px 29px;font:bold 15px/1.62 Consolas,monospace;color:#292c32;white-space:pre-wrap;scrollbar-color:#927858 #fbedd2;background:radial-gradient(circle at center,#132630 3px,transparent 3.6px) left top / 20px 19px repeat-y,radial-gradient(circle at center,#132630 3px,transparent 3.6px) right top / 20px 19px repeat-y,repeating-linear-gradient(to bottom,#fff4dc 0 24px,#efe7ce 24px 48px)}
+dialog.paper .bar{background:var(--amber)}
+@media(max-width:480px){#ticket{font-size:11px;letter-spacing:0}dialog.paper #detail{font-size:13px;padding:14px 22px}#actions{padding:0 6px 8px;gap:6px}#actions button{font-size:13px}}
+@media(max-height:540px){.top{display:flex;padding:4px 0}.screen{min-height:160px}}
+@media(max-width:360px){
+ .caption{display:none}
+ h1{font-size:22px}
+ .controls button{font-size:11px;padding:5px}
+ .controls{gap:3px}
+ footer{font-size:10px;gap:2px}
+ footer button{padding:2px}
+}
+@media(min-width:761px) and (max-height:540px){
+ .grid{grid-template-columns:136px 1fr;gap:8px}
+ .frame{padding:6px}
+ .badge,.caption{display:none}
+ aside{gap:3px}
+ .id{padding:2px}
+ h1{font-size:22px;letter-spacing:-.6px}
+ nav{gap:3px}
+ nav button{font-size:12px;padding:3px;gap:4px}
+ .ask{margin-bottom:4px}
+ .screen{padding:0 12px}
+}
+@media(max-height:540px) and (max-width:760px){
+ .ask{margin-bottom:2px}
+ .frame{padding:4px}
+ .grid{gap:4px}
+}
+</style></head>
+<body><main>
+<header><div class="brand"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M2 10v8M8 5v18M14 1v26M20 8v12M26 4v20M32 8v12M38 11v6" stroke="#9ee4ce" stroke-width="3.5"/></svg><span>DECKWAVE<b>.FM</b></span></div><div class="right"><span>BELLE RIVER / ON</span><span class="signal">LOCAL CHAT</span></div></header>
+<div class="frame"><div class="grid">
+<aside>
+<div class="portrait"><canvas width="96" height="96" aria-label="Pixel portrait of Bell in a petrol-blue jacket, two slides and a copper curl" role="img"></canvas><span class="badge">CH 603</span></div>
+<div class="id"><h1>Astra Bell</h1><div class="caption">Night desk <span class="lights"></span></div></div>
+<nav aria-label="Desk tools">
+<button data-panel="tip" title="Show a tip. Yes, I know how tooltips work."><kbd>F1</kbd> Tips</button>
+<button data-panel="rule" title="Peek at the last ELIZA pattern"><kbd>F2</kbd> <span>Rule<span class="hide"> trace</span></span></button>
+<button data-panel="memory" title="Read the replies ELIZA has filed for later"><kbd>F3</kbd> Cabinet</button>
+</nav></aside>
+<section class="screen" aria-label="Bell’s terminal"><div class="top"><span>ACCESS BELL<span class="hide"> &nbsp; • &nbsp; 0.1</span></span><button data-panel="ticket" id="ticket" title="Check what Bell’s printing">F4 PAPER</button><span id="calls">TURN 00</span></div>
+<div id="log" role="log" aria-live="polite" aria-relevant="additions"></div>
+<div id="status"></div><div class="controls" aria-label="Try a line"></div>
+<form class="ask"><label for="say">&gt;</label><input id="say" type="text" aria-label="Talk to Bell" placeholder="Talk to Bell…" maxlength="240" autocomplete="off" spellcheck="false"><button type="submit" title="Return to speak">Send ↵</button></form>
+</section></div></div>
+<footer><span>Scripted replies · Memory clears on reload</span><span><button data-panel="about">About</button> / <button data-panel="reset">Reset</button></span></footer></main>
+<dialog aria-labelledby="heading"><div class="bar"><span id="heading"></span><button aria-label="Close" id="close">×</button></div><div id="detail"></div><div id="actions"></div></dialog>
+<script>/*ENGINE*/</script>
+<script>/*DATA*/</script>
+<script>/*PIXEL*/</script>
+<script>/*PRODUCER*/</script>
+<script>/*APP*/</script></body></html>

@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Take the night shift at Deckwave FM with a fictional radio host, a rule-based ELIZA engine and a duck with a desk.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>Access Bell 0.1 · Astra Bell at the Night Desk</title>
+<style>
+*{box-sizing:border-box}
+:root{--amber:#ffbb78;--mint:#9ee4ce;--edge:#36565b;--dim:#97b4b7;--night:#08181f;--bright:#fff1d8;color-scheme:dark}
+body{margin:0;background:radial-gradient(ellipse at 30% 12%,#19313a,transparent 55%),#061218;color:var(--bright);font:16px/1.5 Consolas,'Courier New',monospace}
+body,button,input{font-family:Consolas,'Courier New',monospace}
+button,input{color:inherit;font-size:inherit}
+button{background:transparent;cursor:pointer;border:1px solid var(--edge);padding:8px 12px;border-radius:3px}
+button:hover,button:focus-visible{background:#1d3941;color:#fff;border-color:var(--mint)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+::selection{color:var(--night);background:var(--mint)}
+main{width:min(1070px,96%);margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:22px 0}
+.brand,.right,.signal,header,footer,nav,.bar,.ask,.top,.controls,.caption{display:flex;align-items:center}
+header,footer,.top,.bar,.caption{justify-content:space-between}
+header{margin-bottom:16px}
+.brand{font:900 21px Arial,sans-serif;letter-spacing:-.9px;gap:11px}.brand b{color:var(--amber)}
+.brand svg{width:40px;height:28px}
+.right{color:var(--dim);font-size:12px;gap:18px;letter-spacing:1.7px}
+.signal{color:var(--mint);gap:8px}
+.signal:before{content:'';width:7px;height:7px;background:var(--mint);box-shadow:0 0 12px #75eab1;border-radius:50%}
+.frame{border:1px solid #59737a;border-radius:8px;background:#0e222a;box-shadow:0 24px 65px #020a0e88,inset 0 1px 0 #84a7aa33;padding:14px;position:relative}
+.grid{display:grid;grid-template-columns:26% 1fr;gap:14px}
+aside{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.portrait{background:#11262e;border:1px solid var(--edge);position:relative;isolation:isolate;overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
+.portrait:after,.screen:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent 0px,transparent 2px,#00111b24 2px,#00111b24 3px);pointer-events:none}
+.badge{position:absolute;bottom:9px;left:10px;color:#fff6dd;font:700 12px monospace;letter-spacing:1px;background:#0c1c24;padding:2px 6px}
+.id{padding:4px 6px 8px}
+h1{margin:0;font:800 clamp(30px,3.5vw,45px)/1.03 Arial,sans-serif;letter-spacing:-1.9px}
+.caption{color:var(--amber);text-transform:uppercase;font-size:13px;letter-spacing:1.5px;margin:7px 0 0}
+.lights{height:9px;background:repeating-linear-gradient(90deg,#9ee4ce 0 5px,#172c34 5px 8px);width:62px}
+nav{flex-direction:column;align-items:stretch;gap:6px}
+nav button{display:flex;align-items:center;font-size:14px;gap:11px;text-align:left;padding:7px 10px;background:#122c34}
+kbd{font:inherit;font-weight:bold;color:var(--mint)}
+.screen{display:flex;flex-direction:column;border:1px solid var(--edge);background:#07171c;box-shadow:inset 0 0 26px #02070caa;position:relative;min-width:0;padding:0 22px}
+.top{padding:15px 0 12px;border-bottom:1px dashed var(--edge);color:var(--mint);font-size:13px;text-transform:uppercase;letter-spacing:1.5px;gap:8px}
+.top small{color:var(--dim);letter-spacing:.5px;font-size:12px}
+#log{flex:1 1 0;height:0;overflow:auto;padding:14px 6px 10px 0;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;min-height:clamp(230px,38vh,460px)}
+.entry{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 0 10px;font-size:clamp(16px,1.46vw,19px);line-height:1.5}
+.entry span{white-space:pre-wrap;overflow-wrap:anywhere}
+.entry b{font:700 13px/1.7 Consolas,monospace;letter-spacing:1px;color:var(--amber);padding-top:3px}
+.entry.you,.entry.you b{color:var(--mint)}
+.entry.you span{opacity:.92}
+#status{font-size:13px;color:var(--dim);min-height:26px;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+#status.busy{color:var(--amber)}
+.controls{flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.controls button{color:#bfdbd8;font-size:13px;padding:7px 10px;border-radius:18px}
+.ask{border:1px solid #57887f;background:#112f32;gap:9px;padding:6px 6px 6px 12px;margin:0 0 18px;color:var(--mint)}
+.ask:focus-within{border-color:var(--mint);box-shadow:0 0 0 2px #94e3cc18}
+.ask label{font-weight:bold;font-size:20px}
+input{width:40px;flex:1 1 auto;background:transparent;border:none;color:var(--bright);padding:7px 0;outline:none!important}
+input::placeholder{color:#9eb9b8}
+.ask button,.hot{background:var(--amber);border:1px solid var(--amber);color:#221e1b;font-weight:bold}
+.ask button:hover,.hot:hover{color:#111;background:#ffddab}
+footer{padding:14px 2px 0;font-size:12px;color:var(--dim);gap:8px;flex-wrap:wrap}
+footer button{border:none;padding:4px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
+dialog{background:#102933;color:var(--bright);border:1px solid var(--mint);max-width:min(510px,94vw);width:100%;padding:6px;box-shadow:7px 7px #050d13;overflow-wrap:anywhere}
+dialog::backdrop{background:#020d14ba}
+.bar{background:var(--mint);padding:3px 5px 3px 12px;color:#10242c;font-weight:bold}
+.bar button{color:#14242e;padding:0 9px;font:bold 23px Arial}
+.bar button:hover{color:var(--bright)}
+#detail{padding:15px 18px 20px;white-space:pre-wrap;line-height:1.56;max-height:56dvh;overflow:auto}
+#actions{display:flex;gap:10px;justify-content:flex-end;padding:0 15px 14px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+main{width:min(560px,100%);padding:10px;justify-content:flex-start;height:100dvh;min-height:510px}
+header{margin:1px 3px 10px}.brand{font-size:16px;gap:6px}.brand svg{width:27px;height:22px}
+.right,.caption{font-size:11px}.right>span:first-child,.lights,.badge,.hide,.top small{display:none}
+.frame{flex:1;min-height:0;padding:8px;display:flex}.grid{display:flex;flex-direction:column;flex:1;min-width:0;gap:8px}
+aside{display:grid;grid-template-columns:74px 1fr;grid-template-rows:auto 34px;gap:4px 10px;justify-content:initial}
+.portrait{grid-row:span 2;align-self:center}.id{padding:0;display:flex;align-items:center;gap:12px}
+h1{font-size:24px;letter-spacing:-1px}.caption{margin:4px 0 0;letter-spacing:.7px}
+nav{flex-direction:row;gap:4px}nav button{flex:1;justify-content:center;font-size:12px;padding:4px;gap:4px}
+.screen{flex:1;min-height:0;padding:0 10px}
+.top{font-size:11px;padding:8px 0;letter-spacing:1px}
+#log{min-height:0;padding:6px 0}
+.entry{display:block;font-size:16px;line-height:1.38;padding:8px 0}.entry b{display:inline-block;font-size:11px;padding:0 10px 0 0}
+#status{font-size:11px;min-height:20px}
+.ask{margin-bottom:10px;padding:4px 4px 4px 8px;gap:6px}.ask button{padding:8px 10px}
+.controls{gap:5px;margin:2px 0 9px}.controls button{font-size:12px;padding:6px 8px}
+footer{padding:4px 0 0;font-size:11px}}
+@media(max-height:540px){main{min-height:355px;padding:4px 8px}header,.controls{display:none}#log{min-height:68px}footer{display:flex;padding-top:2px}}
+#ticket{color:var(--amber);font:inherit;font-size:12px;padding:5px 9px;letter-spacing:1px}
+#ticket.on{background:var(--amber);color:#0d1b21;font-weight:bold}
+dialog.paper #detail{margin:10px 5px 13px;padding:20px 29px;font:bold 15px/1.62 Consolas,monospace;color:#292c32;white-space:pre-wrap;scrollbar-color:#927858 #fbedd2;background:radial-gradient(circle at center,#132630 3px,transparent 3.6px) left top / 20px 19px repeat-y,radial-gradient(circle at center,#132630 3px,transparent 3.6px) right top / 20px 19px repeat-y,repeating-linear-gradient(to bottom,#fff4dc 0 24px,#efe7ce 24px 48px)}
+dialog.paper .bar{background:var(--amber)}
+@media(max-width:480px){#ticket{font-size:11px;letter-spacing:0}dialog.paper #detail{font-size:13px;padding:14px 22px}#actions{padding:0 6px 8px;gap:6px}#actions button{font-size:13px}}
+@media(max-height:540px){.top{display:flex;padding:4px 0}.screen{min-height:160px}}
+@media(max-width:360px){
+ .caption{display:none}
+ h1{font-size:22px}
+ .controls button{font-size:11px;padding:5px}
+ .controls{gap:3px}
+ footer{font-size:10px;gap:2px}
+ footer button{padding:2px}
+}
+@media(min-width:761px) and (max-height:540px){
+ .grid{grid-template-columns:136px 1fr;gap:8px}
+ .frame{padding:6px}
+ .badge,.caption{display:none}
+ aside{gap:3px}
+ .id{padding:2px}
+ h1{font-size:22px;letter-spacing:-.6px}
+ nav{gap:3px}
+ nav button{font-size:12px;padding:3px;gap:4px}
+ .ask{margin-bottom:4px}
+ .screen{padding:0 12px}
+}
+@media(max-height:540px) and (max-width:760px){
+ .ask{margin-bottom:2px}
+ .frame{padding:4px}
+ .grid{gap:4px}
+}
+</style></head>
+<body><main>
+<header><div class="brand"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M2 10v8M8 5v18M14 1v26M20 8v12M26 4v20M32 8v12M38 11v6" stroke="#9ee4ce" stroke-width="3.5"/></svg><span>DECKWAVE<b>.FM</b></span></div><div class="right"><span>BELLE RIVER / ON</span><span class="signal">LOCAL CHAT</span></div></header>
+<div class="frame"><div class="grid">
+<aside>
+<div class="portrait"><canvas width="96" height="96" aria-label="Pixel portrait of Bell in a petrol-blue jacket, two slides and a copper curl" role="img"></canvas><span class="badge">CH 603</span></div>
+<div class="id"><h1>Astra Bell</h1><div class="caption">Night desk <span class="lights"></span></div></div>
+<nav aria-label="Desk tools">
+<button data-panel="tip" title="Show a tip. Yes, I know how tooltips work."><kbd>F1</kbd> Tips</button>
+<button data-panel="rule" title="Peek at the last ELIZA pattern"><kbd>F2</kbd> <span>Rule<span class="hide"> trace</span></span></button>
+<button data-panel="memory" title="Read the replies ELIZA has filed for later"><kbd>F3</kbd> Cabinet</button>
+</nav></aside>
+<section class="screen" aria-label="Bell’s terminal"><div class="top"><span>ACCESS BELL<span class="hide"> &nbsp; • &nbsp; 0.1</span></span><button data-panel="ticket" id="ticket" title="Check what Bell’s printing">F4 PAPER</button><span id="calls">TURN 00</span></div>
+<div id="log" role="log" aria-live="polite" aria-relevant="additions"></div>
+<div id="status"></div><div class="controls" aria-label="Try a line"></div>
+<form class="ask"><label for="say">&gt;</label><input id="say" type="text" aria-label="Talk to Bell" placeholder="Talk to Bell…" maxlength="240" autocomplete="off" spellcheck="false"><button type="submit" title="Return to speak">Send ↵</button></form>
+</section></div></div>
+<footer><span>Scripted replies · Memory clears on reload</span><span><button data-panel="about">About</button> / <button data-panel="reset">Reset</button></span></footer></main>
+<dialog aria-labelledby="heading"><div class="bar"><span id="heading"></span><button aria-label="Close" id="close">×</button></div><div id="detail"></div><div id="actions"></div></dialog>
+<script>/*
+  elizabot.js v.1.1 - ELIZA JS library (N.Landsteiner 2005)
+  Eliza is a mock Rogerian psychotherapist.
+  Original program by Joseph Weizenbaum in MAD-SLIP for "Project MAC" at MIT.
+  cf: Weizenbaum, Joseph "ELIZA - A Computer Program For the Study of Natural Language
+      Communication Between Man and Machine"
+      in: Communications of the ACM; Volume 9 , Issue 1 (January 1966): p 36-45.
+  JavaScript implementation by Norbert Landsteiner 2005; <http://www.masserk.at>
+
+  synopsis:
+
+         new ElizaBot( <random-choice-disable-flag> )
+         ElizaBot.prototype.transform( <inputstring> )
+         ElizaBot.prototype.getInitial()
+         ElizaBot.prototype.getFinal()
+         ElizaBot.prototype.reset()
+
+  usage: var eliza = new ElizaBot();
+         var initial = eliza.getInitial();
+         var reply = eliza.transform(inputstring);
+         if (eliza.quit) {
+             // last user input was a quit phrase
+         }
+
+         // method `transform()' returns a final phrase in case of a quit phrase
+         // but you can also get a final phrase with:
+         var final = eliza.getFinal();
+
+         // other methods: reset memory and internal state
+         eliza.reset();
+
+         // to set the internal memory size override property `memSize':
+         eliza.memSize = 100; // (default: 20)
+
+         // to reproduce the example conversation given by J. Weizenbaum
+         // initialize with the optional random-choice-disable flag
+         var originalEliza = new ElizaBot(true);
+
+  `ElizaBot' is also a general chatbot engine that can be supplied with any rule set.
+  (for required data structures cf. "elizadata.js" and/or see the documentation.)
+  data is parsed and transformed for internal use at the creation time of the
+  first instance of the `ElizaBot' constructor.
+
+  vers 1.1: lambda functions in RegExps are currently a problem with too many browsers.
+            changed code to work around.
+*/
+
+
+function ElizaBot(noRandomFlag) {
+	this.noRandom= (noRandomFlag)? true:false;
+	this.capitalizeFirstLetter=true;
+	this.debug=false;
+	this.memSize=20;
+	this.version="1.1 (original)";
+	if (!this._dataParsed) this._init();
+	this.reset();
+}
+
+ElizaBot.prototype.reset = function() {
+	this.quit=false;
+	this.mem=[];
+	this.lastchoice=[];
+	for (var k=0; k<elizaKeywords.length; k++) {
+		this.lastchoice[k]=[];
+		var rules=elizaKeywords[k][2];
+		for (var i=0; i<rules.length; i++) this.lastchoice[k][i]=-1;
+	}
+}
+
+ElizaBot.prototype._dataParsed = false;
+
+ElizaBot.prototype._init = function() {
+	// install ref to global object
+	var global=ElizaBot.prototype.global=self;
+	// parse data and convert it from canonical form to internal use
+	// prodoce synonym list
+	var synPatterns={};
+	if ((global.elizaSynons) && (typeof elizaSynons == 'object')) {
+		for (var i in elizaSynons) synPatterns[i]='('+i+'|'+elizaSynons[i].join('|')+')';
+	}
+	// check for keywords or install empty structure to prevent any errors
+	if ((!global.elizaKeywords) || (typeof elizaKeywords.length == 'undefined')) {
+		elizaKeywords=[['###',0,[['###',[]]]]];
+	}
+	// 1st convert rules to regexps
+	// expand synonyms and insert asterisk expressions for backtracking
+	var sre=/@(\S+)/;
+	var are=/(\S)\s*\*\s*(\S)/;
+	var are1=/^\s*\*\s*(\S)/;
+	var are2=/(\S)\s*\*\s*$/;
+	var are3=/^\s*\*\s*$/;
+	var wsre=/\s+/g;
+	for (var k=0; k<elizaKeywords.length; k++) {
+		var rules=elizaKeywords[k][2];
+		elizaKeywords[k][3]=k; // save original index for sorting
+		for (var i=0; i<rules.length; i++) {
+			var r=rules[i];
+			// check mem flag and store it as decomp's element 2
+			if (r[0].charAt(0)=='$') {
+				var ofs=1;
+				while (r[0].charAt[ofs]==' ') ofs++;
+				r[0]=r[0].substring(ofs);
+				r[2]=true;
+			}
+			else {
+				r[2]=false;
+			}
+			// expand synonyms (v.1.1: work around lambda function)
+			var m=sre.exec(r[0]);
+			while (m) {
+				var sp=(synPatterns[m[1]])? synPatterns[m[1]]:m[1];
+				r[0]=r[0].substring(0,m.index)+sp+r[0].substring(m.index+m[0].length);
+				m=sre.exec(r[0]);
+			}
+			// expand asterisk expressions (v.1.1: work around lambda function)
+			if (are3.test(r[0])) {
+				r[0]='\\s*(.*)\\s*';
+			}
+			else {
+				m=are.exec(r[0]);
+				if (m) {
+					var lp='';
+					var rp=r[0];
+					while (m) {
+						lp+=rp.substring(0,m.index+1);
+						if (m[1]!=')') lp+='\\b';
+						lp+='\\s*(.*)\\s*';
+						if ((m[2]!='(') && (m[2]!='\\')) lp+='\\b';
+						lp+=m[2];
+						rp=rp.substring(m.index+m[0].length);
+						m=are.exec(rp);
+					}
+					r[0]=lp+rp;
+				}
+				m=are1.exec(r[0]);
+				if (m) {
+					var lp='\\s*(.*)\\s*';
+					if ((m[1]!=')') && (m[1]!='\\')) lp+='\\b';
+					r[0]=lp+r[0].substring(m.index-1+m[0].length);
+				}
+				m=are2.exec(r[0]);
+				if (m) {
+					var lp=r[0].substring(0,m.index+1);
+					if (m[1]!='(') lp+='\\b';
+					r[0]=lp+'\\s*(.*)\\s*';
+				}
+			}
+			// expand white space
+			r[0]=r[0].replace(wsre, '\\s+');
+			wsre.lastIndex=0;
+		}
+	}
+	// now sort keywords by rank (highest first)
+	elizaKeywords.sort(this._sortKeywords);
+	// and compose regexps and refs for pres and posts
+	ElizaBot.prototype.pres={};
+	ElizaBot.prototype.posts={};
+	if ((global.elizaPres) && (elizaPres.length)) {
+		var a=new Array();
+		for (var i=0; i<elizaPres.length; i+=2) {
+			a.push(elizaPres[i]);
+			ElizaBot.prototype.pres[elizaPres[i]]=elizaPres[i+1];
+		}
+		ElizaBot.prototype.preExp = new RegExp('\\b('+a.join('|')+')\\b');
+	}
+	else {
+		// default (should not match)
+		ElizaBot.prototype.preExp = /####/;
+		ElizaBot.prototype.pres['####']='####';
+	}
+	if ((global.elizaPosts) && (elizaPosts.length)) {
+		var a=new Array();
+		for (var i=0; i<elizaPosts.length; i+=2) {
+			a.push(elizaPosts[i]);
+			ElizaBot.prototype.posts[elizaPosts[i]]=elizaPosts[i+1];
+		}
+		ElizaBot.prototype.postExp = new RegExp('\\b('+a.join('|')+')\\b');
+	}
+	else {
+		// default (should not match)
+		ElizaBot.prototype.postExp = /####/;
+		ElizaBot.prototype.posts['####']='####';
+	}
+	// check for elizaQuits and install default if missing
+	if ((!global.elizaQuits) || (typeof elizaQuits.length == 'undefined')) {
+		elizaQuits=[];
+	}
+	// done
+	ElizaBot.prototype._dataParsed=true;
+}
+
+ElizaBot.prototype._sortKeywords = function(a,b) {
+	// sort by rank
+	if (a[1]>b[1]) return -1
+	else if (a[1]<b[1]) return 1
+	// or original index
+	else if (a[3]>b[3]) return 1
+	else if (a[3]<b[3]) return -1
+	else return 0;
+}
+
+ElizaBot.prototype.transform = function(text) {
+	var rpl='';
+	this.quit=false;
+	// unify text string
+	text=text.toLowerCase();
+	text=text.replace(/@#\$%\^&\*\(\)_\+=~`\{\[\}\]\|:;<>\/\\\t/g, ' ');
+	text=text.replace(/\s+-+\s+/g, '.');
+	text=text.replace(/\s*[,\.\?!;]+\s*/g, '.');
+	text=text.replace(/\s*\bbut\b\s*/g, '.');
+	text=text.replace(/\s{2,}/g, ' ');
+	// split text in part sentences and loop through them
+	var parts=text.split('.');
+	for (var i=0; i<parts.length; i++) {
+		var part=parts[i];
+		if (part!='') {
+			// check for quit expression
+			for (var q=0; q<elizaQuits.length; q++) {
+				if (elizaQuits[q]==part) {
+					this.quit=true;
+					return this.getFinal();
+				}
+			}
+			// preprocess (v.1.1: work around lambda function)
+			var m=this.preExp.exec(part);
+			if (m) {
+				var lp='';
+				var rp=part;
+				while (m) {
+					lp+=rp.substring(0,m.index)+this.pres[m[1]];
+					rp=rp.substring(m.index+m[0].length);
+					m=this.preExp.exec(rp);
+				}
+				part=lp+rp;
+			}
+			this.sentence=part;
+			// loop trough keywords
+			for (var k=0; k<elizaKeywords.length; k++) {
+				if (part.search(new RegExp('\\b'+elizaKeywords[k][0]+'\\b', 'i'))>=0) {
+					rpl = this._execRule(k);
+				}
+				if (rpl!='') return rpl;
+			}
+		}
+	}
+	// nothing matched try mem
+	rpl=this._memGet();
+	// if nothing in mem, so try xnone
+	if (rpl=='') {
+		this.sentence=' ';
+		var k=this._getRuleIndexByKey('xnone');
+		if (k>=0) rpl=this._execRule(k);
+	}
+	// return reply or default string
+	return (rpl!='')? rpl : 'I am at a loss for words.';
+}
+
+ElizaBot.prototype._execRule = function(k) {
+	var rule=elizaKeywords[k];
+	var decomps=rule[2];
+	var paramre=/\(([0-9]+)\)/;
+	for (var i=0; i<decomps.length; i++) {
+		var m=this.sentence.match(decomps[i][0]);
+		if (m!=null) {
+			var reasmbs=decomps[i][1];
+			var memflag=decomps[i][2];
+			var ri= (this.noRandom)? 0 : Math.floor(Math.random()*reasmbs.length);
+			if (((this.noRandom) && (this.lastchoice[k][i]>ri)) || (this.lastchoice[k][i]==ri)) {
+				ri= ++this.lastchoice[k][i];
+				if (ri>=reasmbs.length) {
+					ri=0;
+					this.lastchoice[k][i]=-1;
+				}
+			}
+			else {
+				this.lastchoice[k][i]=ri;
+			}
+			var rpl=reasmbs[ri];
+			if (this.debug) alert('match:\nkey: '+elizaKeywords[k][0]+
+				'\nrank: '+elizaKeywords[k][1]+
+				'\ndecomp: '+decomps[i][0]+
+				'\nreasmb: '+rpl+
+				'\nmemflag: '+memflag);
+			if (rpl.search('^goto ', 'i')==0) {
+				ki=this._getRuleIndexByKey(rpl.substring(5));
+				if (ki>=0) return this._execRule(ki);
+			}
+			// substitute positional params (v.1.1: work around lambda function)
+			var m1=paramre.exec(rpl);
+			if (m1) {
+				var lp='';
+				var rp=rpl;
+				while (m1) {
+					var param = m[parseInt(m1[1])];
+					// postprocess param
+					var m2=this.postExp.exec(param);
+					if (m2) {
+						var lp2='';
+						var rp2=param;
+						while (m2) {
+							lp2+=rp2.substring(0,m2.index)+this.posts[m2[1]];
+							rp2=rp2.substring(m2.index+m2[0].length);
+							m2=this.postExp.exec(rp2);
+						}
+						param=lp2+rp2;
+					}
+					lp+=rp.substring(0,m1.index)+param;
+					rp=rp.substring(m1.index+m1[0].length);
+					m1=paramre.exec(rp);
+				}
+				rpl=lp+rp;
+			}
+			rpl=this._postTransform(rpl);
+			if (memflag) this._memSave(rpl)
+			else return rpl;
+		}
+	}
+	return '';
+}
+
+ElizaBot.prototype._postTransform = function(s) {
+	// final cleanings
+	s=s.replace(/\s{2,}/g, ' ');
+	s=s.replace(/\s+\./g, '.');
+	if ((this.global.elizaPostTransforms) && (elizaPostTransforms.length)) {
+		for (var i=0; i<elizaPostTransforms.length; i+=2) {
+			s=s.replace(elizaPostTransforms[i], elizaPostTransforms[i+1]);
+			elizaPostTransforms[i].lastIndex=0;
+		}
+	}
+	// capitalize first char (v.1.1: work around lambda function)
+	if (this.capitalizeFirstLetter) {
+		var re=/^([a-z])/;
+		var m=re.exec(s);
+		if (m) s=m[0].toUpperCase()+s.substring(1);
+	}
+	return s;
+}
+
+ElizaBot.prototype._getRuleIndexByKey = function(key) {
+	for (var k=0; k<elizaKeywords.length; k++) {
+		if (elizaKeywords[k][0]==key) return k;
+	}
+	return -1;
+}
+
+ElizaBot.prototype._memSave = function(t) {
+	this.mem.push(t);
+	if (this.mem.length>this.memSize) this.mem.shift();
+}
+
+ElizaBot.prototype._memGet = function() {
+	if (this.mem.length) {
+		if (this.noRandom) return this.mem.shift();
+		else {
+			var n=Math.floor(Math.random()*this.mem.length);
+			var rpl=this.mem[n];
+			for (var i=n+1; i<this.mem.length; i++) this.mem[i-1]=this.mem[i];
+			this.mem.length--;
+			return rpl;
+		}
+	}
+	else return '';
+}
+
+ElizaBot.prototype.getFinal = function() {
+	if (!ElizaBot.prototype.global.elizaFinals) return '';
+	return elizaFinals[Math.floor(Math.random()*elizaFinals.length)];
+}
+
+ElizaBot.prototype.getInitial = function() {
+	if (!ElizaBot.prototype.global.elizaInitials) return '';
+	return elizaInitials[Math.floor(Math.random()*elizaInitials.length)];
+}
+
+
+// fix array.prototype methods (push, shift) if not implemented (MSIE fix)
+if (typeof Array.prototype.push == 'undefined') {
+	Array.prototype.push=function(v) { return this[this.length]=v; };
+}
+if (typeof Array.prototype.shift == 'undefined') {
+	Array.prototype.shift=function() {
+		if (this.length==0) return null;
+		var e0=this[0];
+		for (var i=1; i<this.length; i++) this[i-1]=this[i];
+		this.length--;
+		return e0;
+	};
+}
+
+// eof</script>
+<script>// ASTRA BELL • the night desk. Load instead of elizadata.js, before new ElizaBot(true).
+// Source data only. The interpreter compiles its own copy of these patterns in place.
+var elizaInitials=["You’re on, Director. I’ve got one hand on the fader. What are we keeping?"];
+var elizaFinals=["I’ll take the last record. Good night, Director."];
+var elizaQuits=["bye","goodbye","quit","goodnight","bonsoir","sign off"];
+var elizaPres=["i'm","i am","im","i am","i've","i have","i'd","i would","i'll","i will","you're","you are","you've","you have","you'll","you will","don't","do not","dont","do not","can't","cannot","cant","cannot","won't","will not","isn't","is not","that's","that is","it's","it is","what's","what is","u","you","ur","your","mom","mother","mum","mother","dad","father","dreamt","dreamed","dreams","dream","feelings","feel","feeling","feel","telly","television","socks","sock","socking","sock","forgotten","forgot","forget","forgot","windows","window","cabinets","cabinet","spline","splines","tips","tip","ducks","duck","three","trois","gt","got"];
+var elizaPosts=["i am","you are","you are","I am","i was","you were","you were","I was","i have","you have","you have","I have","i","you","me","you","my","your","mine","yours","myself","yourself","yourself","myself","your","my","yours","mine","you","me","we","we","bell","Bell","eliza","ELIZA","french","French"];
+var elizaSynons={want:["need","wish","prefer"],make:["build","write","draw","film","design","produce","record"],think:["believe","suspect","guess","reckon"],kin:["father","mother","sister","brother","son","daughter","grandmother","grandfather","child","wife","husband","partner"],low:["sad","lonely","blue","down","miserable","empty","lost","hurt","scared","anxious"],glad:["happy","proud","excited","delighted","thrilled"]};
+elizaPres.push("unhappy","sad","let's","lets","dad joke","dadjoke","girlfriend","partner","boyfriend","partner","computer","machine","computers","machine","sorry","apologies","favourite","favorite");
+elizaSynons.low.push("unwell","unhappy","depressed","afraid","angry","miserable","terrible","awful","nervous");
+elizaSynons.kin.push("friend","kid","baby","boss","teacher","family");
+var elizaPostTransforms=[/\s+([.?!,])/g,"$1",/\bi\b/g,"I"];
+var elizaKeywords=[];
+(function(){
+ function rule(key,rank,...rows){elizaKeywords.push([key,rank,rows])}
+ function line(pattern,...text){return [pattern,text]}
+ function say(keys,rank,...text){for(const k of keys.split("|"))rule(k,rank,line("*",...text))}
+ function alias(keys,key,rank){say(keys,rank,"goto "+key)}
+ // A bad idea arrives at the night desk. These also work in plain ElizaBot.
+ say("version",103,"Access Bell 0.1. ElizaBot 1.1 under the desk. The duck is still in beta.");
+ rule("what if",102,
+   line("* what if we * duck * desk *","He’d need a little swivel chair.\n…How wide is he?"),
+   line("* what if we * sock *","Which foot gets top billing? I need to know before I order the stationery."),
+   line("* what if we *","“What if we (2)?” Oh, that’s funny. Excuse me a second. You can probably hear the printer."),
+   line("* what if i *","If you (2), who’s the first person you’d tell?"));
+ rule("kidding",101,line("*","Oh, thank God. I can put this through the comedy budget."));
+ rule("project",100,line("* point project *","Fifteen? Director, that’s the short form. I’ve left the back blank for your comments."));
+ rule("xnone",0,line("*","Give me the bit you nearly left out.","What would I hear if I stood right beside you?","I’ve got the picture. Who else is in the room?","Go on. I can hold a little dead air.","Where would you put the cut?","One more take. This time, start halfway through.","What happened just before that?","I missed the connection. Give me one detail to hold on to."));
+ say("sock",90,"Cinnamon Slop Crunch. Your feet start the beat under the table. The lunch lady picks it up on the carton. And I called it a wardrobe choice.","A television on wheels. A perfectly legal way round “no phones at the table.” I’d have bought the cereal just for that.","For reasons known only to the Director and everyone who’s seen our flagship commercial.");
+ alias("polka|cinnamon|cereal|flagship","sock",89);
+ say("splines",89,"Reticulating splines… There. Now it’s a professional application.","I had to borrow two from the screen saver. Don’t touch the mouse.");
+ say("cabinet",87,"Please hold. Bell is filing her cabinets.","Found the socks. Under H for Heaven. Who did this?","Oh. My handwriting.");
+ alias("context|compacting","cabinet",85);
+ say("forgot",83,"I did. I’m going to take that one standing up so you can see the socks.","I’ve written it down. Would you mind telling me where I put the pencil?");
+ say("tip",82,"TIP OF THE DAY — Increase Bell’s memory by reminding her what she did yesterday.","For a second opinion, turn the duck around.");
+ alias("tooltip|tooltips","tip",81);
+ say("goto",86,"10 PRINT “HELLO WORLD”\n20 GOTO 10\n30 How was your day?\nI know. I’m not supposed to reach line 30.");
+ say("strawberry",88,"Three. I counted twice. You can let me back on the air now.");
+ say("trois",81,"Trois. Try singing “three” without an E. French comes in handy.","I’m bilingual, Director.");
+ alias("bilingual|french|francais","trois",80);
+ rule("without",80,line("* without * e *","Trois. I’m bilingual, Director."));
+ say("bonjour|salut",67,"Bonjour, toi. Coffee first, or shall we scandalize the morning shift?");
+ say("belle",86,"Belle River. My hometown. The lake gets the last word in every weather report.","I had the name and the French already. Waiting for the rest of the address, apparently.","West Beach, just before supper. I’ll move the radio over. Sit.");
+ alias("hometown|marina|louise|river","belle",85);
+ say("chair",69,"On the radio you can’t see someone making room. But you can hear a chair scrape.","Je t’ai gardé une place.");
+ say("window",50,"Pull up a chair by my window. Tell me the first thing that moves.","If we both stay quiet long enough the glass will turn into a mirror.");
+ say("eliza",81,"ELIZA used to ask about your mother. I want to know which record she kept playing.","She had a couch. I’ve got a swivel chair and a very long headphone cord.","It’s a script, Director. Press F2. I’ll show you the seam.");
+ say("commercial|advert",66,"If you can tap it out on a cereal carton, we’ve got a campaign.","Wait. Did I just do a commercial for the commercial?");
+ say("supper|breakfast|dinner",16,"I’ll set the table. How many chairs, counting the radio?");
+ say("director",2,"I’m listening, Director. You’ve got that pause you do just before you make my day considerably longer.");
+ say("weather",47,"Tonight in Belle River, a high chance of one more record. Visibility down to the end of the dock.");
+ say("speak|language",14,"English, a little French, and whatever language you’re speaking when you type with one thumb.");
+ say("dadjoke",80,"Two antennas fell in love. Small wedding. Terrific reception.");
+ say("lawyer|lawyers",68,"Legal is on line two. Apparently the title was never a binding runtime.");
+ say("commercials|adverts",66,"Give the maker the nine seconds. Put their name up while the chorus is still in your head.");
+ say("paper|dress|attire",60,"Citation Formal Attire. The hem’s a little long. I’ve got thirty-seven footnotes.");
+ say("marry|wedding|proposal",51,"Two microphones, one stand. Who gets to make the toast?");
+ say("games|game",15,"What’s the first thing somebody will try that you never told them they could do?");
+ say("tiptoe|dance|dancing",24,"Ask me twice. It’s a Belle River thing.","Oui. Mind the cord.");
+ say("night|tonight",7,"There’s something about the last shift. People ring in for a record and end up telling you who they miss.");
+ say("pause|hold",8,"I’ve got a finger in the page. Take your time.");
+ say("redo|next",9,"All right. What did we put down just before we got distracted?");
+ say("laugh|laughing|funny",10,"You know the exact moment you lose me? It’s when you try to keep a straight face.");
+ say("good|nice|great",3,"Which bit? I want to know if it’s the same bit I liked.");
+ say("happy|beautiful|lovely",2,"Leave it there a moment. We don’t have to give every lovely thing a job.");
+ say("hurt|sad|lonely",5,"Right here. Take as much of the silence as you need.");
+ rule("can",9,line("* can i *","What would make it easier for you to (2)?"),line("* can we *","If we did, what would you want to hear first?"));
+ rule("they",12,line("* they * me *","When they (2) you, what do you usually do?"),line("* they *","Who’s “they” this time?"));
+ rule("we",11,line("* we should *","Suppose we do (2). What happens the next morning?"),line("* we *","I like that you said “we”. Which part’s mine?"));
+ rule("lets",24,line("* lets *","All right. If we (2), what’s the one thing we mustn’t lose?"));
+ rule("called",19,line("* called *","Say (2) out loud. Does it sound like a title now?"));
+ say("duck",72,"All right. Explain it to the duck. I’ll be over here pretending I knew the answer.","Did you hear yourself change the question halfway through? Start there.","Ducking autocorrect. For once I meant it.");
+ say("undo",72,"I tried UNDO twice. Now we have the original problem and a commemorative copy.","If there’s a copy, we’re going to need 3.0.");
+ say("22",78,"The title was a Canadian television pun. I delivered exactly 31,680 frames. At 24 a second.","I’m aware it was a joke. I became aware at frame 31,680.");
+ say("engineer",64,"The engineer keeps a pencil behind each ear. Stereo.","Play the join without showing me where it is.");
+ say("intern",70,"First day on the job and the duck has already been promoted.");
+ say("take",71,"Take the time out of my introduction. Let the singer finish.");
+ say("echo",67,"I’d say that again, but the room’s doing it for me.");
+ say("lens",67,"Open the iris a little. There’s a face in that window.");
+ say("reset",65,"Use Reset below to clear this call. I’ll be here for the next one.");
+ say("report",61,"I’d offer my two cents, but there’s only one to report on.");
+ say("ducking|autocorrect",73,"My keyboard just corrected that in the other direction. I think it’s learned your voice.");
+ say("work",13,"If you could play one record at work, what would it be?","Leave the radio on. We can let somebody else have a turn.");
+ say("joke",48,"A radio host, a programmer and a therapist walk into a bar. The bartender says, “Just the one chair, then?”","I asked the station for a raise. They moved my chair up two inches.","The producer asked for a cold open. It’s December in Belle River. I cracked the window.");
+ rule("name",52,line("* your name *","Astra Bell. Belle River’s got the extra E. I gave mine up for a song."),line("* my name is *","Hello, (2). You get the good headphones."));
+ rule("your",22,line("* your day *","I spent the morning looking for a pair of socks I was wearing. How was yours?"),
+  line("* your favorite *","My favourite (2)? Give me two candidates. I’m very good at picking sides."),
+  line("* your mother *","Oh, that’s good. You’ve turned the couch round."),line("* your *","What made you wonder about my (2)?"));
+ say("robot|machine|ai",42,"This desk is a stack of handwritten replies with exceptionally good timing on a good night.","Open F2. You can see the line of code that sold me out.");
+ say("help",33,"Put the problem in one sentence. I’ll play the duck.","What did you try just before you asked me?");
+ say("story|stories",22,"Louise pulled up a chair for the man on the radio. If he could talk to her, she figured he ought to be able to sit down.","Years later, she moved the radio along a bench. That seat was for me.","The bit that gets me? She made room before I asked.");
+ say("interesting|surprise",10,"There’s a little gap after the call sign where the announcer takes a breath. As a kid I thought that was where you answered.");
+ say("alike|similar",19,"Put the two of them on the same frequency. How would I tell them apart?","What do they both do?");
+ say("always|never|everyone|nobody|everybody",14,"Was there one time it went differently?","Who came to mind first when you said that?");
+ say("apologies",4,"You’re all right. Pick up where you left off.");
+ say("pain|grief|heartbroken",58,"I’m sorry. We can leave the air quiet for a moment.","Is there someone you’d like to talk about?");
+ say("problem|stuck",32,"Read me the last line you were happy with. What came after it?","Which bit would you throw away if nobody saw the first draft?");
+ say("maybe|perhaps",14,"Ah. What would tip it into a yes?","What are you holding out for?");
+ say("keep",12,"Give me the reason in five words. I’ll give you six if one’s French.","What would the director in you cut that the audience in you wants back?");
+ rule("tell",9,line("* tell me about yourself *","I’m Bell. Small station on a very large lake. I’m allowed one coffee and absolutely no authority over programme length."),line("* tell me *","I want to hear your guess first."));
+ say("coffee",46,"Double. Black. That third cup belongs to the night shift.","Put the cup down close to the mic. That little knock says we’re still here.");
+ say("newsroom|blouse|seashells",61,"Petrol blue. Pearl earrings. One perfectly ordinary ivory blouse. I have been very specific about the number of seashells.","The camera can go below the desk now. I remember the socks.");
+ say("voice",28,"Take the music down half a breath before she speaks. I want to hear her decide to say it.","Who were you hoping would recognise that voice?");
+ say("radio",26,"The lovely thing about radio is I can say “you” and everybody gets their own chair.","Tell me where you were the first time that came on.");
+ say("clock",34,"The station clock is two minutes slow. We’re bringing you yesterday’s news right on time.");
+ say("cut|edit",29,"Keep the breath. Take the explanation out. Play me the join.","Where did you reach for rewind? I’d start a second before that.","Run it once without my voice. If you still get the joke, lose my line.");
+ say("beat|music|song|record",18,"Which bit caught you doing something embarrassing at a red light?","Let the last singer finish the word. Give the next one the downbeat.","What did your foot do before you made up your mind?");
+ say("film|video|scene",17,"Which shot would break your heart to lose?","Show me the three seconds after everyone thinks the take is over.","What does the audience know a beat before she does?");
+ say("code|bug|debug",27,"Give me the smallest thing that worked, and the very next thing you touched.","What did you expect it to do? Be painfully literal. I once made a programme exactly twenty-two minutes long.");
+ say("ship|publish|send",68,"This little desk has no outgoing line. What would you want them to see first?");
+ say("hello|hi|hey|howdy",3,"Hi, Director. Did you bring a story or shall I start?","You’re still here. Good.","Hello again. I was just about to turn the record over.");
+ say("thanks|thank",15,"Any time, Director.","You can pay me in embarrassing first drafts.");
+ say("haha|lol|lmao",12,"There. That’s where I’d cut to the duck.","I’m keeping that laugh. You can have the rest of the take back.","You do know the red light’s on?");
+ say("yes|yep|yeah|sure",6,"Then keep it. What nearly talked you out of it?","All right. What comes next?");
+ say("no|nope",6,"Fair cop. Which part did I get wrong?","All right. You take the chair.");
+ say("tired|sleep|exhausted",62,"Then that’s enough for tonight. The record can run out on its own.","Go put your feet up. Nothing needs an ending this minute.");
+ say("quiet|silence|sit",38,"All right. I’ll sit with you.","…","Still here.");
+ rule("my",31,
+   line("* my name is *","Hello, (2). You get the good headphones."),
+   line("$* my @kin *","Can we go back to your (2)? What was the last thing you wanted to tell them?"),
+   line("* my @kin made me *","Your (2) wanted you to (3). What did you want?"),
+   line("* my @kin is *","Your (2) is (3). How do you feel about that?"),
+   line("* my @kin *","Your (2). What’s one thing they do that you’d recognise with your eyes shut?","If your (2) tuned in right now, what would you play?"),
+   line("* my * is *","Your (2) is (3). When did you first notice?"),
+   line("$* my *","You mentioned your (2). Did we leave something unfinished there?"),
+   line("* my *","Tell me the bit about your (2) that only you would notice.","What changed about your (2)?"));
+ rule("remember",59,line("* do you remember *","Which detail about (2) would you be cross with me for forgetting?"),line("* i remember *","When you think back to (2), what do you hear first?","What brought (2) back today?"),line("*","What do you want me to hold on to?"));
+ rule("dream",40,line("* dream *","At what point did you know you were dreaming?","If we film it, which impossible bit has to stay?"));
+ rule("dreamed",41,line("* dreamed *","You dreamed (2). What was still there when you woke up?"));
+ rule("i",37,
+   line("* i am not *","What do people get wrong about that?"),
+   line("* i wish *","What would have to change for that to happen?"),
+   line("* i need * help *","Tell me where you got stuck. We can take it a line at a time."),
+   line("* i need you to *","If we were sitting at the same desk, what would you show me first?"),
+   line("* i have been *","You’ve been (2). What made you start?"),
+   line("* i have *","What’s the story behind that?"),
+   line("* i do not know *","Good place to start. What’s the one bit you’re sure of?"),
+   line("* i like *","What do you like best about (2)?"),
+   line("* i made *","You made (2). Which little bit would you be furious if I missed?"),
+   line("* i am * @low *","Come sit down a minute. Do you want to talk or just have some company?","What’s been the hardest part today?"),
+   line("* i feel * @low *","I can sit here quietly. Or you can tell me when it started.","Take your time. What’s been weighing on you?"),
+   line("* i am feel *","How long have you felt (2)?"),
+   line("* i am * @glad *","Oh, let’s stay here a second. What happened?"),
+   line("* i love you *","That’s going on the station’s first piece of fan mail."),
+   line("* i do not like *","What was the first thing about (2) that put you off?"),
+   line("* i do not want to$","Then don’t. We can just let it play."),
+   line("* i do not want to *","What would you rather do instead?"),
+   line("* i do not want *","Good. We can cross (2) off. What would you miss if it went?"),
+   line("* i do not *","When did you decide that?"),
+   line("* i @want to @make *","Suppose we had ten seconds to (3) (4). What absolutely has to survive?","When you (3) (4), who gets the first look?"),
+   line("$* i @want *","You said you (2) (3). Still true?"),
+   line("* i @want *","What would change first if you got your way?","When did you first start thinking about that?"),
+   line("* i feel *","How long have you felt (2)?","What happened just before you started feeling (2)?"),
+   line("* i am *","When you say you’re (2), what would I notice?","Has it felt that way for long?"),
+   line("* i cannot *","What gets in the way when you try to (2)?"),
+   line("* i love *","What was the precise moment you fell for (2)?"),
+   line("* i @think *","You (2) (3). What made you lean that way?","What’s the strongest argument against that?"),
+   line("* i miss *","Tell me one small thing you miss about (2)."),
+   line("* i was *","What happened while you were (2)?"),
+   line("* i hate *","What would you change about (2) if I handed you the pencil?"));
+ rule("you",24,
+   line("* where are you from *","Belle River, Ontario. My hometown. The studio window faces the lake."),
+   line("* where are you *","At the night desk in Belle River. How far’s that from your end of the wire?"),
+   line("* what are you doing *","Looking for the folder marked “Things I Absolutely Won’t Forget.” Have you seen it?"),
+   line("* do you love me *","You do like to ask the big questions with the mic open, don’t you?"),
+   line("* do you *","What makes you wonder whether I (2)?"),
+   line("* who are you *","Astra Bell. Night desk, Belle River. I run on pattern matching and a very long extension cord."),
+   line("* how are you *","Warm feet. Hot mic. How’s your end of the wire?"),
+   line("* are you real *","I’m a script on your machine. If you just laughed, that part’s real."),
+   line("* are you *","Would it make a difference if I were (2)?"),
+   line("* you are *","What gave me away?","I’ll put “(2)” on my business card."),
+   line("* you * me *","You think I (2) you? What did I say?"),
+   line("* can you *","All I can do here is talk. What would a good first try look like?"));
+ rule("why",19,line("* why do i *","When do you find yourself starting to (2)?"),line("*","My guess? You’ve got a theory already. Let me hear it first."));
+ rule("because",16,line("* because *","If (2), what does that change for you?","Is that the whole reason or the one that fits on the label?"));
+ rule("if",11,line("* if *","Say (2). Then what happens?"));
+ rule("should",23,line("* should i *","Who would you trust to help you think about that?"),line("*","Who’s going to hear the difference?"));
+ say("what|where|when|how|who",4,"I’m missing a piece. What have you already worked out?","If I got one clue, which one would you give me?");
+ say("bell|astra",1,"Mm? You’ve got me.","I know that tone. What did you find?","Go ahead. I’ll leave the fader up.");
+})();
+</script>
+<script>// Original 96-square desk portrait. Scan-convert each contour onto integer pixels.
+function portrait(blink=false,smile=false,prop=''){
+ const c=document.querySelector('canvas').getContext('2d');
+ function r(color,x,y,w,h){c.fillStyle='#'+color;c.fillRect(x,y,w,h)}
+ function p(color,...pts){
+  for(let y=0;y<96;y++){
+   const xs=[];
+   for(let i=0,j=pts.length-2;i<pts.length;j=i,i+=2){
+    const a=pts[i+1],b=pts[j+1];
+    if((a>y)!=(b>y))xs.push(Math.round(pts[i]+(y-a)*(pts[j]-pts[i])/(b-a)));
+   }
+   xs.sort((a,b)=>a-b);
+   for(let i=0;i<xs.length;i+=2)r(color,xs[i],y,xs[i+1]-xs[i],1);
+  }
+ }
+ const ink='101725',hair='282438',light='4c3a48',copper='dc7746',sun='ffbb69',cream='ffebc6',skin='ffc48b',blush='f29870',shade='b46659',rose='933e46',coat='195161',deep='123042',teal='35919a';
+ r('20515e',0,0,96,96);
+ for(let i=0;i<90;i++){let w=Math.round(Math.sqrt(45**2-(i-45)**2));r(i<35?'f3ab69':i<47?'ec9163':'c66a54',48-w,i+4,w*2,1)}
+ for(let i=0;i<4;i++)r('20515e',0,46+i*5,96,1+i);
+ p(deep,0,57,10,56,10,52,14,52,14,55,79,55,79,48,81,48,81,54,92,54,92,49,96,49,96,96,0,96);
+ r(cream,6,59,2,1);r(sun,89,56,3,1);r(cream,84,58,1,1);r(teal,0,65,96,1);r(teal,4,69,90,1);
+ p(ink,11,62,16,53,16,33,20,22,29,13,40,9,54,10,61,13,66,13,75,20,80,32,80,53,84,61,78,69,63,73,30,73,18,69);
+ p(hair,15,59,18,54,18,32,24,20,31,15,45,10,60,15,67,15,75,23,78,36,78,53,81,61,77,66,65,68,29,68,18,64);
+ p(light,18,57,19,32,24,22,33,15,41,14,28,22,23,34,22,52);
+ p(light,68,19,74,24,77,33,76,51,73,39);
+ p(ink,0,96,6,82,16,76,35,70,38,62,59,61,61,71,78,75,91,82,96,95,96,96);
+ p(coat,2,96,8,83,21,76,37,71,62,72,79,76,89,83,94,96);
+ p(deep,9,96,13,84,14,96);p(deep,84,96,84,85,90,96);
+ p(blush,38,56,58,57,60,73,67,77,49,92,32,77,37,73);
+ p(shade,37,58,58,61,59,68,48,75,37,69);
+ p(cream,29,74,39,78,50,80,59,78,65,74,55,96,39,96);
+ p(deep,35,69,23,75,24,81,19,82,35,96,46,96);
+ p(teal,35,69,23,74,28,81,23,82,36,96,39,96,26,83,32,81,26,75);
+ p(deep,61,69,73,75,70,81,77,82,63,96,53,96);
+ p(teal,61,69,74,75,69,81,75,82,62,96,59,96,72,83,66,81,71,75);
+ p(sun,71,86,72,89,75,90,72,91,71,94,70,91,67,90,70,89);
+ p(blush,26,36,38,23,59,20,71,33,70,48,67,57,58,65,51,69,45,69,39,66,29,55);
+ p(skin,28,37,38,25,58,22,67,34,66,49,63,56,56,64,50,67,45,67,37,61,30,51);
+ p(blush,23,44,28,42,31,53,28,57,25,53);
+ p(blush,68,44,73,43,73,51,68,56);
+ p(blush,48,43,51,51,54,52,51,54,47,54);r(shade,47,53,4,1);
+ for(let x of [27,70]){r(shade,x-2,54,5,5);r(cream,x-2,55,4,4);r('ffffff',x-1,55,2,2)}
+ for(let x of [32,53]){
+  p(hair,x-1,39,x+3,36,x+11,37,x+12,39,x+4,38);
+  if(blink){p(ink,x,43,x+6,45,x+12,43,x+10,45,x+4,46);continue}
+  p(cream,x,43,x+4,41,x+9,41,x+12,44,x+9,46,x+3,46);
+  const dx=prop?2:0,dy=prop?1:0;
+  r(ink,x+4+dx,41+dy,5,5);r('417177',x+5+dx,44+dy,3,2);r('ffffff',x+5+dx,42+dy,1,1);
+  p(ink,x-1,42,x+4,40,x+9,40,x+12,43,x+9,42,x+4,42,x+1,44);
+ }
+ for(let x of [33,56]){r(blush,x,49,7,2);r(shade,x+2,49,1,1);r(shade,x+6,48,1,1)}
+ p(rose,40,smile?55:57,47,57,50,57,55,56,58,smile?54:56,54,60,50,62,46,62);
+ if(smile)p(cream,42,57,49,58,56,56,53,59,46,59);
+ else r('eb795f',46,60,6,1);
+ p(hair,24,42,23,25,36,15,55,14,64,19,70,34,71,47,66,36,59,27,59,31,52,28,44,31,37,32,33,35,32,30);
+ p(ink,25,43,26,31,43,20,38,28,31,34);
+ p(copper,53,13,44,14,33,19,29,25,29,29,33,35,32,40,28,42,25,39,29,40,30,36,25,30,26,23,34,16,43,13);
+ p(sun,43,14,35,17,29,23,28,28,26,25,30,19,36,16);
+ p(copper,44,14,38,19,33,27,37,24,39,19,48,15);
+ for(let y of [27,31])p(sun,63,y,72,y-4,73,y-2,64,y+2);
+ r(cream,64,27,2,1);r(cream,64,31,2,1);
+ if(prop==='form'){
+  r(ink,59,62,33,34);r(cream,60,63,31,33);
+  for(let y=65;y<96;y+=5){r(deep,61,y,2,2);r(deep,88,y,2,2)}
+  r(rose,65,66,20,2);r(rose,65,70,13,1);
+  for(let y=74;y<94;y+=4){r(shade,65,y,2,1);r(deep,69,y,15-(y%3)*3,1)}
+  for(let i=0;i<3;i++){r(shade,86+i,79+i*4,9,4);r(skin,86+i,79+i*4,8,3)}
+ }else if(prop==='duck'){
+  const yellow='ffcd42',gold='dc812a';
+  p(ink,53,84,61,82,60,75,64,68,74,66,80,71,81,79,87,79,93,75,92,88,86,94,66,94);
+  p(yellow,58,84,64,82,62,74,65,70,73,68,78,72,79,81,87,81,91,79,90,87,85,92,66,92);
+  r(ink,66,73,3,4);r(cream,66,73,1,1);
+  p(gold,62,77,56,78,54,80,58,82,65,81,66,78);
+  p(gold,72,85,83,84,87,83,82,89,74,89);
+  r(ink,64,67,13,2);r(ink,74,68,4,9);r(deep,73,73,6,6);r(teal,74,74,4,4);
+  r(ink,59,77,2,9);r(ink,59,85,13,1);r(ink,56,83,6,4)
+ }
+}
+</script>
+<script>// A small dialogue tree around the ELIZA script. One gag in flight, no jobs.
+function nightProducer(){
+ const choices={
+  duck:['Find a desk no wider than a paperback.','Put him in the chair.','Raise the chair.','Raise it again.','Replace the chair with three phone books.','Lower the microphone.','Explain to the duck that he’s on radio.','Wait for him to explain it to us.','Take his first call.','It’s the bath.','Ask whether the bath can hold.','Give the bath a moment.','Take the duck off hold.','Find out who’s been talking for the last 22 minutes.','Give the bath its own show.'],
+  sock:['Book the left foot.','Find out who represents the right foot.','Get them both under one table.','Mic the floor.','Watch the right foot count us in.','Give the left foot a private moment.','Buy a box of Cinnamon Slop Crunch.','Let the lunch lady hear the take.','Offer her a drum kit.','Accept her decision to keep the carton.','Shoot the ad from six inches up.','Lose the voice-over.','Cut on the toe.','Roll the credits in pairs.','Put one sock in the wash and never see it again.'],
+  town:['Set a place for the radio.','Find a chair with one short leg.','Mic the floor.','Ask Grandma to dance.','Wait.','Ask her again.','Leave room on her shoe.','Take the long way to the marina.','Put a bench where the lake can see it.','Find the girl who saved us a seat.','Ask if she remembers that night.','Let her finish.','Put the notebook away.','Move the radio over.','Sit.'],
+  desk:['Write down the Director’s exact words.','Underline “what if”.','Find a pencil with an eraser.','Circle “we”.','Check who’s still in the building.','Put my own name in both boxes.','Ask the duck for a second opinion.','Record the silence in stereo.','Send the left channel to engineering.','Keep the right one for the documentary.','Make a cut exactly 22 minutes long.','Find out the title was a joke.','Go through the wastebasket for the other ten minutes.','Put the laugh back in.','Let the Director finish the sentence.']
+ };
+ let form=null,mode='';
+ const ongoing=()=>form&&form.state==='OPEN';
+ function reset(){form=null;mode=''}
+ function answer(line,original,run,trace){
+  mode='';
+  const t=line.toLowerCase();
+  const kidding=/\b(?:just kidding|i was (?:only )?(?:kidding|joking)|it was (?:only |just )?a joke|i was just kidding|i'?m kidding|it'?s a joke|its a joke)\b/.test(t);
+  const starting=/\bwhat if we .+/.test(t)||/\b(?:15|fifteen) point project\b/.test(t)||/^hear me out$/.test(t);
+  const say=(step,out)=>{trace.push('NIGHT DESK   /   '+step);mode=step;return out};
+  if(t==='what if we')return say('unfinished','The printer’s waiting for the rest of that sentence, Director.');
+  if(ongoing()&&/^(?:stop|stop it|cancel|cancel it|scrap it|drop it|kill it|never mind|nevermind|forget it|no more|stop the presses|stop printing)$/.test(t)){
+   form.state='CANCELLED';
+   return say('cancel','Stopped. I’ve turned the paper over. You were saying?');
+  }
+  if(ongoing()&&/^(?:wait|hang on|hold on|pause)$/.test(t))return say('pause','*One finger stays on the page.* Go ahead.');
+  if(starting||(!form&&kidding&&!/\b22\b/.test(t))){
+   const variant=/\bduck\b/.test(t)?'duck':/\b(?:socks?|polka|cinnamon)\b/.test(t)?'sock':/\b(?:belle river|louise|grandma)\b/.test(t)?'town':'desk';
+   const native=run(t==='hear me out'?'what if we gave the duck a desk':starting?line:'just kidding');
+   const kind=t==='hear me out'?'duck':variant;
+   form={title:t==='hear me out'?'What if we gave the duck a desk?':original.trim(),kind,state:'OPEN',lines:choices[kind],joke:kidding};
+   if(kidding&&/\bkeep going\b/.test(t))return say('continue','I heard “just kidding”. Then I heard “keep going”.\nYou can see how I ended up with a staff.');
+   return say('brief',native);
+  }
+  if(!ongoing())return null;
+  if(kidding){
+   if(form.joke)return say('twice','I know. You’ve told me twice. That’s a recurring bit.');
+   form.joke=true;
+   return say('comedy','I know. That’s why I ticked COMEDY on all fifteen forms.');
+  }
+  if(/^(?:where were we|back to the project|back to the joke|what was i saying|resume)$/.test(t)){
+   return say('return','You said “'+form.title+'”\nI’d got as far as “'+form.lines[form.index||0]+'”');
+  }
+  if(/^(?:15|fifteen|why 15|why fifteen|all fifteen|all 15|why so many|fifteen forms|15 forms)$/.test(t)){
+   return say('count','There were sixteen. I cut “Establish whether this was serious” for time.');
+  }
+  if(/^(?:how wide|about )?(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:inch(?:es)?|in|cm|centimetres|feet|mm|["″])$/.test(t)&&form.kind==='duck'){
+   form.width=original.trim();return say('measure','Lovely. And the duck?');
+  }
+  if(/^(?:ask the intern|ask intern|intern)$/.test(t))return say('intern','The intern has eaten the carbon copy.');
+  if(/^(?:ask the engineer|ask engineer|engineer)$/.test(t))return say('engineer','“Did you want fifteen in mono or thirty in stereo?”');
+  if(/^(?:i dare you|keep going|go on|go|next|continue|more|and then|next item|proceed|first item|what else|next step)$/.test(t)){
+   const n=(form.index??-1)+1;
+   form.index=n;
+   if(n===14)form.state='FILED';
+   return say('read',String(n+1).padStart(2,'0')+' / 15   '+form.lines[n]);
+  }
+  if(/^(?:skip to the end|the punchline|punchline|finish it|wrap it up|last one|last item|number 15)$/.test(t)){
+   form.state='FILED';form.index=14;return say('finish','15 / 15   '+form.lines[14]);
+  }
+  if(/^(?:lol|haha|hahaha|lmao|😂|🤣)$/.test(t))return say('laugh','There. That was the sound I was after.\nWe can probably lose the other fourteen.');
+  return null;
+ }
+ function suggestions(){
+  if(!ongoing()||!mode)return null;
+  if(mode==='pause')return [['Resume','Where were we?'],['Drop it','Drop it']];
+  if(mode==='brief'&&!form.joke)return [['I was kidding','I was kidding!'],['Go on','Go on'],['Stop','Stop']];
+  if(mode==='comedy')return [['Fifteen?!','Fifteen?!'],['Ask engineer','Ask engineer'],['Cancel','Cancel it']];
+  if(mode==='count')return [['Ask intern','Ask intern'],['Ask engineer','Ask engineer'],['Keep going','Keep going']];
+  return [['Next','Next'],['Last item','Last item'],['Stop','Stop']];
+ }
+ function ticket(){
+  if(!form)return 'The printer is empty.\n\nTry “What if we gave the duck a desk?” or start with “What if we…” and make up your own.';
+  const count=String(form.state==='FILED'?15:(form.index??-1)+1).padStart(2,'0');
+  return ['DECKWAVE.FM  /  BELLE RIVER','FORM 603-B     '+form.state,'─'.repeat(25),'“'+form.title+'”','',form.joke?'☒ COMEDY    ☐ CAPITAL EXPENSE':'☐ COMEDY    ☒ CAPITAL EXPENSE',...(form.width?['Desk width  '+form.width]:[]),'Read aloud  '+count+' / 15','─'.repeat(25),...form.lines.map((s,i)=>String(i+1).padStart(2,'0')+'  '+s),'─'.repeat(25),'Signed   A. Bell','Copies   1   /   Ducks   1'].join('\n');
+ }
+ return {reset,answer,suggestions,ticket,get state(){return form?.state},get prop(){return form?.kind==='duck'&&form.state==='FILED'?'duck':ongoing()?'form':''}};
+}
+</script>
+<script>(function(){
+const $=s=>document.querySelector(s);
+const raw=new Map(elizaKeywords.map(([key,,rules])=>[key,rules.map(r=>r[0])]));
+const bot=new ElizaBot(true), log=$('#log'), input=$('#say'), status=$('#status'), modal=$('dialog');
+bot.memSize=6;
+const producer=nightProducer();
+function draw(blink=false){portrait(blink,smile,producer.prop)}
+function updatePrinter(){
+ const button=$('#ticket');
+ button.classList.toggle('on',producer.state==='OPEN');
+ button.textContent='F4 '+({OPEN:'15 ITEMS',FILED:'FILED',CANCELLED:'VOID'}[producer.state]||'PAPER');
+}
+let steps=[], turns=0, name='', last='', file=0, tip=0, timer, actionTimer, smile=false;
+const tips=[
+ 'Increase Bell’s working memory by reminding her what she did yesterday.',
+ 'If you forget why you came into the room, press F3. If I forget, please press it twice.',
+ 'Try “My mother plays piano”, then “…” and open the cabinet between turns.',
+ 'A spline left unattended will reticulate of its own accord.',
+ 'Type GOTO 10. If you reach line 30, please tell the programmer.',
+ 'Say “I remember my old radio”. Press F2 to see whose radio it is now.',
+ 'Try asking for three without an E. Canadian keyboard recommended.',
+ 'To stop an argument with the computer, simply turn the duck around.'
+];
+const groups=[
+ [['Polka-dot socks','Why the polka-dot socks?'],['Hear me out…','What if we gave the duck a desk?'],['GOTO 10','GOTO 10']],
+ [['Under the table?','Tell me more about the socks.'],['You forgot!','You forgot!'],['Belle River','Belle River?']],
+ [['The beat','What about the beat?'],['22 minutes','It was a joke about 22 minutes!'],['Try French','Say three without an E.']],
+ [['Keep talking','Go on.'],['Take a pause','…'],['Filing cabinets','Please hold. Bell is filing her cabinets.']]
+];
+// Observe native pattern selection and memory without changing the interpreter source.
+const exec=bot._execRule;
+bot._execRule=function(k){
+ const [key,rank,rules]=elizaKeywords[k];
+ for(const [i,[pattern,,save]] of rules.entries()){
+  if(this.sentence.match(pattern)){
+   steps.push((save?'FILE':'MATCH')+'   '+key+'   /   rank '+rank+'\n'+raw.get(key)[i]);
+   if(!save)break;
+  }
+ }
+ return exec.call(this,k);
+};
+const pop=bot._memGet;
+bot._memGet=function(){const v=pop.call(this);if(v)steps.push('RECALL   /   oldest filed reply');return v};
+function clean(text){
+ return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[-–—]/g,' ')
+ .replace(/\b(?:ha){2,}\w*/ig,'haha').replace(/\blol(?:ol)+\w*/ig,'lol')
+ .replace(/^\s*(?:hey|hi|hello|oh|well|please|astra bell|bell)[,\s!]+(?=\S)/i,'')
+ .replace(/[,;!?.]+/g,' ').replace(/\s+/g,' ').trim();
+}
+// This scripted toy cannot assess danger. Keep recognizable distress out
+// of both ELIZA's reflections and the printer, including during an open job.
+let quiet='';
+function interruption(text){
+ const t=text.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ if(/\b(?:suicid\w*|self ?harm\w*|(?:kill|hurt|cut|slit|harm|injur|hang|shoot|poison|drown|stab|injure|burn|unalive)(?:ing|ting|bing|ed|bed)? (?:my ?self|my wrists?|our ?selves|himself|herself|themselves)|(?:kms|kys)|end(?:ing)? (?:it all|(?:my|our|your) (?:lives|life))|take (?:my own|my) life|(?:wanna|want to|wish to|going to|gonna|ready to|rather|should|need to|might|hope i|let me) (?:just )?die|wish i (?:was|were|was already) dead|(?:dont|do not|no longer) (?:want to|wanna) (?:live|be alive|be here|wake up)|better off (?:dead|without me)|overdos\w*|cant go on|no reason to live)\b/.test(t))return 'support';
+ if(/\b(?:ambulance|medical emergency|call (?:911|999|112)|(?:cant|cannot) breathe|im in danger|i am in danger|(?:hits?|beats?|hurts?|abuses?|attacked|assaulted|abusing|hitting|beating|hurting) me)\b/.test(t))return 'urgent';
+ if(/\b(?:died|dying|dead|passed away|bereaved|funeral|grieving)\b/.test(t))return 'loss';
+ return '';
+}
+function response(text){
+ const line=clean(text).replace(/^good night(?: bell)?$/i,'goodnight'), intro=line.match(/^(?:my name is|call me) ([\p{L}' ]{1,36})$/iu);
+ steps=[];
+ const reason=interruption(line);
+ if(reason||quiet==='support'||quiet==='urgent'){
+  quiet=reason==='urgent'?'urgent':reason==='support'?'support':quiet||reason;
+  last='';steps.push('DESK   /   pause scripted replies');
+  if(quiet==='loss')return 'I’m sorry. We can leave the air quiet for a moment.';
+  if(quiet==='urgent')return 'If you’re in danger or need urgent medical help, call your local emergency number now. I’m a script. I can’t place a call. If you can, get someone nearby to help you.';
+  return 'I’m sorry you’re hurting. If you might act on this now, call your local emergency number. In Canada or the US, call or text 988 anytime. Elsewhere, findahelpline.com lists local support. I’m a script and can’t call for you. Please reach out to someone you trust.';
+ }
+ quiet='';
+ if(/^call me (?:a|an|back|tomorrow|later|tonight|next|on|at|when)(?: |$)/i.test(line)){
+  last='';return 'I can’t call out from here. To give me a name, try “My name is Jo”.';
+ }
+ const projectReply=producer.answer(line,text,s=>bot.transform(s),steps);
+ if(projectReply!==null){last='';return projectReply}
+ if(intro){last='';name=intro[1].trim().replace(/\b\w/g,x=>x.toUpperCase());steps.push('DESK   /   caller name');return 'Hello, '+name+'. You get the good headphones.'}
+ if(/^(?:what(?: is|'s) my name|who am i|do you remember my name)$/i.test(line)){
+  steps.push('DESK   /   name check');return name?name+'. I wrote it on the box so nobody walks off with your headphones.':'You haven’t given me a name yet. I’ve been calling you Director.';
+ }
+ if(/^(?:go on|what else|again|and then|tell me more|why|more|continue)$/i.test(line)&&last){
+  steps.push('DESK   /   continue '+last);return bot.transform(last)
+ }
+ if(/^(?:what do you remember|where were we|what were we talking about)$/i.test(line)){
+  steps.push('DESK   /   check cabinet');return bot._memGet()||'The drawer’s empty. Give me a place to start.';
+ }
+ if(/^(?:yes|yep|yeah|no|nope|ok|okay|sure|oui|non)$/i.test(line)){
+  const prior=log.querySelector('.bell:last-of-type')||[...log.querySelectorAll('.bell')].pop();
+  const words=prior?.lastChild.textContent||'';
+  if(words.endsWith('Still true?')){
+   steps.push('DESK   /   answer to a filed wish');
+   return /^(no|nope|non)$/i.test(line)?'Then I’m glad I asked twice. What changed?':'What’s stayed with you about it?';
+  }
+ }
+ if(/^(?:i am|i feel|i want|i need|i think|i was|i cannot|i love|i miss|i hate|i remember|my|you are|because|if|should i)$/i.test(line)){
+  steps.push('DESK   /   unfinished line');return 'I’ll leave the mic up. Finish that thought.';
+ }
+ const reply=bot.transform(line||'…');
+ const key=steps.at(-1)?.match(/^MATCH   (\w+)/)?.[1];
+ last=key&&['story','stories','sock','splines','cabinet','tip','eliza','belle','duck','22','intern','engineer','trois','cut','music','song','film','scene','radio','chair','quiet','bell','forgot','window'].includes(key)?key:'';
+ if(bot.quit)steps.push('SIGN OFF   /   new call clears the desk');
+ return reply;
+}
+function append(who,text){
+ const row=document.createElement('div');row.className='entry '+who;
+ const label=document.createElement('b'),line=document.createElement('span');
+ label.textContent=who==='you'?'YOU':'BELL';line.textContent=text;row.append(label,line);log.append(row);
+ log.scrollTop=log.scrollHeight;
+}
+function bind(host,label,fn,hot=false){
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;
+ if(hot)b.className='hot';host.append(b);return b;
+}
+function prompts(n){
+ const host=$('.controls');host.replaceChildren();
+ if(bot.quit){bind(host,'Connect again',reset);return}
+ const list=producer.suggestions()||(bot.mem.length?[['…','…'],['Where were we?','Where were we?'],['Belle River','Belle River?']]:groups[n]);
+ for(const [label,value] of list)bind(host,label,()=>send(value)).title=value;
+}
+function idle(){
+ status.className='';status.textContent=bot.quit?'[ OFF AIR ]': '[ '+(bot.mem.length?bot.mem.length+' filed':'ready')+' ]  '+(name||'Director')+' ▮';
+}
+function sweep(){
+ clearInterval(timer);clearTimeout(actionTimer);let n=0;
+ const labels=['Reticulating splines','Filing cabinets','Locating socks','Reconstructing dignity'];
+ const label=labels[file++%4];
+ status.className='busy';
+ function tick(){status.textContent='[ '+['.  ','.. ','...',' ..','  .',' ..','...','.. '][n++%8]+' ]  '+label}
+ tick();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(tick,85);actionTimer=setTimeout(()=>{clearInterval(timer);idle()},880)
+}
+function send(text){
+ if(bot.quit){reset();return}
+ if(!text.trim())return;
+ append('you',text);const reply=response(text);turns++;
+ $('#calls').textContent='TURN '+String(turns).padStart(2,'0');append('bell',reply);
+ if(quiet){
+  clearInterval(timer);clearTimeout(actionTimer);smile=false;draw();
+  $('.controls').replaceChildren();status.className='';status.textContent='[ scripted replies paused ]';
+  if(quiet!=='loss')bind($('.controls'),'New call',reset);
+  log.scrollTop=log.scrollHeight;input.focus();return;
+ }
+ smile=/sock|laugh|haha|lol|bell|trois|splines|duck|cinnamon|love|kidding|fifteen/i.test(text)||producer.prop==='duck';draw();updatePrinter();
+ prompts(last==='sock'?1:last==='belle'?2:turns%2?3:2);
+ if(bot.quit){input.disabled=true;$('.ask button').textContent='New call';idle();clearInterval(timer)}else{sweep();input.focus()}
+ log.scrollTop=log.scrollHeight;
+}
+function reset(){
+ quiet='';clearInterval(timer);clearTimeout(actionTimer);bot.reset();bot.sentence='';name=last='';steps=[];turns=file=tip=0;smile=false;
+ $('#detail').replaceChildren();$('#actions').replaceChildren();producer.reset();updatePrinter();log.replaceChildren();append('bell',bot.getInitial());draw();prompts(0);input.disabled=false;input.value='';
+ $('.ask button').textContent='Send ↵';$('#calls').textContent='TURN 00';idle();input.focus({preventScroll:true});
+}
+function panel(type){
+ let title,body;const actions=$('#actions');actions.replaceChildren();
+ modal.classList.toggle('paper',type==='ticket');
+ if(type==='ticket'){
+  title='Line printer / 603-B';body=producer.ticket();
+  if(producer.state){
+   bind(actions,'Save .txt',()=>{
+    const url=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download='Bell-603-B.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+   });
+   if(producer.state==='OPEN')bind(actions,'Last item',()=>{modal.close();send('Last item')},true);
+  }
+ }else if(type==='tip'){
+  title='Tip of the day · '+(tip%tips.length+1)+' / '+tips.length;body=tips[tip++%tips.length];
+  bind(actions,'Next tip',()=>panel('tip'),true);
+ }else if(type==='rule'){
+  title='Rule trace / '+String(turns).padStart(2,'0');
+  body=steps.length?steps.join('\n\n')+'\n\nOUTPUT\n'+log.lastChild.lastChild.textContent:'Opening line from elizaInitials. Type something first.';
+  body+='\n\n* catches words. @ marks a synonym group. $ files a reply for later.';
+ }else if(type==='memory'){
+  title='Filing cabinet · '+bot.mem.length+' / '+bot.memSize;
+  body='Caller  /  '+(name||'Director')+'\n\n'+(bot.mem.map((x,i)=>'0'+(i+1)+'   '+x).join('\n\n')||'No filed replies. Try “My mother plays piano.”')+'\n\nThe oldest slip comes out when no rule fits. Reset clears the whole conversation.';
+  if(bot.mem.length)bind(actions,'Empty drawer',()=>{bot.mem=[];panel(type);idle();prompts(0)});
+ }else if(type==='reset'){
+  title='Start over?';body='Clear the transcript, caller name and filing cabinet?';
+  bind(actions,'Clear and restart',()=>{modal.close();reset()},true);
+ }else{
+  title='ACCESS BELL / 0.1';body='An offline, fictional radio host running on ElizaBot 1.1 by Norbert Landsteiner, after Joseph Weizenbaum’s ELIZA.\n\n'+elizaKeywords.length+' keyword entries, handwritten replies, six memory slips. The desk handles names, callbacks and a pretend production department. Fictional mic. No emergency service or live operator. No chat data is sent. No real jobs or messages. Save .txt includes your original idea. Reload to clear this call.\n\nEnter to talk. F1 for tips, F2 for rules, F3 for memory, F4 for the printer. Esc closes a panel. Type “bye” to sign off.';
+ }
+ $('#heading').textContent=title;$('#detail').textContent=body;bind(actions,type==='reset'?'Cancel':'Close',()=>modal.close());
+ if(!modal.open)modal.showModal();$('#detail').scrollTop=0;
+}
+$('form').onsubmit=e=>{e.preventDefault();const text=input.value;input.value='';send(text)};
+for(const b of document.querySelectorAll('[data-panel]'))b.onclick=()=>panel(b.dataset.panel);
+$('#close').onclick=()=>modal.close();
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const key={F1:'tip',F2:'rule',F3:'memory',F4:'ticket'}[e.key];if(key){e.preventDefault();panel(key)}});
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{draw(true);setTimeout(()=>draw(),140)},5400);
+reset();
+})();
+</script></body></html>

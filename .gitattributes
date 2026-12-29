@@ -1,0 +1,3 @@
+* text=auto eol=lf
+elizabot.js -text
+docs/index.html -text
